@@ -1,0 +1,95 @@
+-- Mobile Fly GUI with Toggle + Up & Down Buttons
+-- Works in Studio Lite / Arceus X
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoidRootPart = character:WaitForChild("HumanoidRootPart")
+
+local flying = false
+local speed = 5
+local verticalSpeed = 5
+local up = false
+local down = false
+
+-- GUI Creation
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "FlyGUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- Toggle Button
+local ToggleButton = Instance.new("TextButton")
+ToggleButton.Size = UDim2.new(0, 100, 0, 50)
+ToggleButton.Position = UDim2.new(0, 20, 0.8, 0)
+ToggleButton.Text = "Fly: OFF"
+ToggleButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+ToggleButton.TextColor3 = Color3.new(1,1,1)
+ToggleButton.Parent = ScreenGui
+
+-- Up Button
+local UpButton = Instance.new("TextButton")
+UpButton.Size = UDim2.new(0, 50, 0, 50)
+UpButton.Position = UDim2.new(0, 130, 0.7, 0)
+UpButton.Text = "▲"
+UpButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+UpButton.TextColor3 = Color3.new(1,1,1)
+UpButton.Visible = false
+UpButton.Parent = ScreenGui
+
+-- Down Button
+local DownButton = Instance.new("TextButton")
+DownButton.Size = UDim2.new(0, 50, 0, 50)
+DownButton.Position = UDim2.new(0, 130, 0.8, 0)
+DownButton.Text = "▼"
+DownButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+DownButton.TextColor3 = Color3.new(1,1,1)
+DownButton.Visible = false
+DownButton.Parent = ScreenGui
+
+-- Fly Toggle Function
+ToggleButton.MouseButton1Click:Connect(function()
+	flying = not flying
+	if flying then
+		ToggleButton.Text = "Fly: ON"
+		UpButton.Visible = true
+		DownButton.Visible = true
+	else
+		ToggleButton.Text = "Fly: OFF"
+		UpButton.Visible = false
+		DownButton.Visible = false
+		humanoidRootPart.Velocity = Vector3.new(0,0,0)
+	end
+end)
+
+-- Up/Down button press
+UpButton.MouseButton1Down:Connect(function()
+	up = true
+end)
+UpButton.MouseButton1Up:Connect(function()
+	up = false
+end)
+
+DownButton.MouseButton1Down:Connect(function()
+	down = true
+end)
+DownButton.MouseButton1Up:Connect(function()
+	down = false
+end)
+
+-- Fly Loop
+game:GetService("RunService").RenderStepped:Connect(function()
+	if flying then
+		local moveDir = Vector3.new(0,0,0)
+		if up then
+			moveDir = moveDir + Vector3.new(0, verticalSpeed, 0)
+		end
+		if down then
+			moveDir = moveDir + Vector3.new(0, -verticalSpeed, 0)
+		end
+		humanoidRootPart.Velocity = moveDir
+	end
+end)
+
+
+print("it's  working ") 
